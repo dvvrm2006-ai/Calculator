@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dev.css">
+</head>
+<body>
+
+<main class="calc" role="application" aria-label="Calculator">
+  <div class="calc-topbar">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="calc-title">calc.js</span>
+  </div>
+
+  <div class="display">
+    <div class="expr" id="expr">&nbsp;</div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="key fn" data-action="clear">C</button>
+    <button class="key fn" data-action="backspace">⌫</button>
+    <button class="key fn" data-action="percent">%</button>
+    <button class="key op" data-op="÷">÷</button>
+
+    <button class="key num" data-num="7">7</button>
+    <button class="key num" data-num="8">8</button>
+    <button class="key num" data-num="9">9</button>
+    <button class="key op" data-op="×">×</button>
+
+    <button class="key num" data-num="4">4</button>
+    <button class="key num" data-num="5">5</button>
+    <button class="key num" data-num="6">6</button>
+    <button class="key op" data-op="−">−</button>
+
+    <button class="key num" data-num="1">1</button>
+    <button class="key num" data-num="2">2</button>
+    <button class="key num" data-num="3">3</button>
+    <button class="key op" data-op="+">+</button>
+
+    <button class="key num zero" data-num="0">0</button>
+    <button class="key num" data-num=".">.</button>
+    <button class="key eq" data-action="equals">=</button>
+  </div>
+</main>
+
+<script>
+(function(){
+  const exprEl = document.getElementById('expr');
+  const resultEl = document.getElementById('result');
+
+  let expr = '';        // full expression, e.g. "12+8×"
+  let current = '0';     // number currently being typed
+  let justEvaluated = false;
+
+  function render(){
+    exprEl.textContent = expr || '\u00A0';
+    resultEl.textContent = current;
+  }
+
+  function sanitizeForEval(str){
+    return str.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  }
+
+  function inputNumber(n){
+    if(justEvaluated){ expr = ''; current = '0'; justEvaluated = false; }
+    if(n === '.' && current.includes('.')) return;
+    if(current === '0' && n !== '.'){ current = n; }
+    else { current += n; }
+    render();
+  }
+
+  function inputOperator(op){
+    justEvaluated = false;
+    expr += current + op;
+    current = '0';
+    render();
+  }
+
+  function clearAll(){
+    expr = ''; current = '0'; justEvaluated = false;
+    render();
+  }
+
+  function backspace(){
+    if(current.length > 1){ current = current.slice(0, -1); }
+    else { current = '0'; }
+    render();
+  }
+
+  function percent(){
+    current = String(parseFloat(current || '0') / 100);
+    render();
+  }
+
+  function equals(){
+    const full = expr + current;
+    try{
+      const value = Function('"use strict"; return (' + sanitizeForEval(full) + ')')();
+      expr = full + '=';
+      current = String(Math.round(value * 1e10) / 1e10);
+      justEvaluated = true;
+    }catch(e){
+      current = 'Error';
+      justEvaluated = true;
+    }
+    render();
+  }
+
+  document.querySelectorAll('[data-num]').forEach(btn=>{
+    btn.addEventListener('click', ()=> inputNumber(btn.dataset.num));
+  });
+  document.querySelectorAll('[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=> inputOperator(btn.dataset.op));
+  });
+  document.querySelector('[data-action="clear"]').addEventListener('click', clearAll);
+  document.querySelector('[data-action="backspace"]').addEventListener('click', backspace);
+  document.querySelector('[data-action="percent"]').addEventListener('click', percent);
+  document.querySelector('[data-action="equals"]').addEventListener('click', equals);
+
+  window.addEventListener('keydown', (e)=>{
+    if(e.key >= '0' && e.key <= '9') inputNumber(e.key);
+    else if(e.key === '.') inputNumber('.');
+    else if(e.key === '+') inputOperator('+');
+    else if(e.key === '-') inputOperator('−');
+    else if(e.key === '*') inputOperator('×');
+    else if(e.key === '/'){ e.preventDefault(); inputOperator('÷'); }
+    else if(e.key === 'Enter' || e.key === '='){ e.preventDefault(); equals(); }
+    else if(e.key === 'Backspace') backspace();
+    else if(e.key === 'Escape') clearAll();
+    else if(e.key === '%') percent();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>

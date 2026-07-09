@@ -1,0 +1,118 @@
+:root{
+  --ink: #14161F;
+  --ink-soft: #1B1E29;
+  --panel: #1F2330;
+  --key: #262B3A;
+  --key-hover: #2E3444;
+  --amber: #E8871E;
+  --amber-dark: #C36F14;
+  --teal: #1F9E8D;
+  --rose: #D65B72;
+  --text: #EEF0F3;
+  --text-dim: rgba(238,240,243,0.45);
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: radial-gradient(circle at 30% 20%, #1D2130, #0E1017 75%);
+  font-family: var(--mono);
+  padding: 2rem 1rem;
+}
+
+.calc{
+  width: 320px;
+  background: var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(238,240,243,0.05);
+}
+
+.calc-topbar{
+  display:flex;
+  align-items:center;
+  gap:0.4rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--ink-soft);
+  border-bottom: 1px solid rgba(238,240,243,0.06);
+}
+.calc-topbar .dot{
+  width:9px; height:9px; border-radius:50%;
+  background: rgba(238,240,243,0.18);
+}
+.calc-title{
+  margin-left: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.display{
+  padding: 1.6rem 1.3rem 1.1rem;
+  background: var(--panel);
+  text-align: right;
+}
+.expr{
+  min-height: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+  overflow-x:auto;
+  white-space: nowrap;
+}
+.result{
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 0.3rem;
+  overflow-x:auto;
+  white-space: nowrap;
+}
+
+.keys{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(238,240,243,0.05);
+}
+
+.key{
+  border: none;
+  background: var(--key);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 500;
+  padding: 1.15rem 0;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.05s ease;
+}
+.key:hover{ background: var(--key-hover); }
+.key:active{ transform: scale(0.96); }
+.key:focus-visible{
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+  z-index: 1;
+  position: relative;
+}
+
+.key.fn{ color: var(--rose); font-size: 1rem; }
+.key.op{ color: var(--amber); font-size: 1.3rem; }
+.key.eq{
+  background: var(--teal);
+  color: #06231D;
+  font-weight: 700;
+}
+.key.eq:hover{ background: #24AF9C; }
+
+.key.zero{
+  grid-column: span 2;
+}
+
+@media (max-width: 380px){
+  .calc{ width: 100%; max-width: 320px; }
+}
